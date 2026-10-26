@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vestel TV Web Remote</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='17' rx='3' fill='%233b82f6'/%3E%3Crect x='6' y='10' width='20' height='11' rx='1' fill='%230e0f11'/%3E%3Crect x='12' y='26' width='8' height='2' rx='1' fill='%233b82f6'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{
+  color-scheme:dark;
+  --bg:#0b0e13; --panel:#121720; --panel2:#19212d; --panel3:#202b39;
+  --fg:#eef3fb; --muted:#95a3b6; --border:#263244; --acc:#4b8dff;
+  --acc2:#77aaff; --ok:#35d39a; --warn:#ffbd55; --err:#ff6676; --radius:15px;
+  --shadow:0 12px 32px rgba(0,0,0,.18);
+}
+@media (prefers-color-scheme:light){
+  :root{color-scheme:light;--bg:#edf1f6;--panel:#fff;--panel2:#f3f6fa;--panel3:#e8eef6;
+    --fg:#172130;--muted:#65748a;--border:#dce4ed;--acc:#246ce0;--acc2:#1458c9;
+    --ok:#11885f;--warn:#a86500;--err:#c6384b;--shadow:0 12px 32px rgba(28,45,68,.07)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -22%,color-mix(in srgb,var(--acc) 11%,var(--bg)),var(--bg) 58%);color:var(--fg);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--panel) 93%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:12px max(22px,calc((100vw - 1320px)/2));display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1rem;margin:0 3px 0 0;font-weight:720;letter-spacing:-.025em}
+.pill{font-size:.72rem;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--muted);border:1px solid var(--border);white-space:nowrap;font-weight:600}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--border));background:color-mix(in srgb,var(--ok) 9%,var(--panel))}
+ .pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--border));background:color-mix(in srgb,var(--warn) 9%,var(--panel))}
+.action-status{margin-left:3px}.action-status.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--border))}.action-status.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--border))}
+.spacer{flex:1}
+select,button,input{font:inherit;color:var(--fg)}
+select{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;max-width:380px;outline:none}
+main{max-width:1320px;margin:0 auto;padding:22px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+section{min-width:0;align-self:start;background:linear-gradient(150deg,color-mix(in srgb,var(--panel) 97%,var(--acc)),var(--panel) 62%);border:1px solid var(--border);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+section.wide{grid-column:1/-1}
+h2{margin:0 0 13px;font-size:.76rem;font-weight:750;letter-spacing:.095em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:3px;height:13px;border-radius:3px;background:var(--acc)}
+.grid{display:grid;gap:9px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+button{background:linear-gradient(180deg,var(--panel3),var(--panel2));border:1px solid var(--border);border-radius:11px;padding:11px 9px;min-height:43px;cursor:pointer;transition:border-color .14s,transform .08s,filter .14s,box-shadow .14s;touch-action:manipulation;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+button:hover{border-color:var(--acc);filter:brightness(1.08)}
+button:active{transform:translateY(1px) scale(.985)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+button.primary{background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 74%,#79c5ff));border-color:var(--acc);color:#fff;font-weight:700;box-shadow:0 5px 15px color-mix(in srgb,var(--acc) 20%,transparent)}
+button.danger{background:color-mix(in srgb,var(--err) 13%,var(--panel2));border-color:color-mix(in srgb,var(--err) 46%,var(--border));color:var(--err);font-weight:650}
+button.warn{background:color-mix(in srgb,var(--warn) 12%,var(--panel2));border-color:color-mix(in srgb,var(--warn) 43%,var(--border));color:var(--warn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.dpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;grid-template-areas:"a up b" "left ok right" "c down d";max-width:500px;margin:2px auto 12px}
+.dpad button{min-height:52px;font-size:1.05rem}.dpad .up{grid-area:up}.dpad .left{grid-area:left}.dpad .right{grid-area:right}
+.dpad .down{grid-area:down}.dpad .ok{grid-area:ok;font-weight:750}
+small,.hint{color:var(--muted);font-size:.78rem;display:block;margin-top:9px;line-height:1.55}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:1px 5px}
+#log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px;height:150px;overflow:auto;white-space:pre-wrap;color:var(--muted);margin:0}
+.devrow{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.devmeta{font-size:.76rem;color:var(--muted);margin-top:9px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:.82rem;font-weight:650;user-select:none;padding:5px 0}summary:hover{color:var(--fg)}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row input[type=text]{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+#device{min-width:300px}#lang{min-width:115px}
+footer{max-width:1320px;margin:0 auto;padding:0 22px 28px;color:var(--muted);font-size:.76rem;line-height:1.6}
+@media(max-width:600px){main{padding:13px;gap:12px}header{padding:10px 13px}section{padding:14px}.devrow>*{flex:1}#device{min-width:0;max-width:none}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="app_title">Vestel TV Web Remote</h1>
+  <span class="pill" id="tvpill">—</span>
+  <span class="pill" id="wspill">WS</span>
+  <span class="spacer"></span>
+  <select id="lang" title="Language / Γλώσσα">
+    <option value="en">English</option>
+    <option value="el">Ελληνικά</option>
+  </select>
+  <span class="pill action-status" id="actionStatus" data-i18n="status_ready" role="status" aria-live="polite">Ready</span>
+</header>
+
+<main>
+  <section class="wide">
+    <h2 data-i18n="sec_device">Device</h2>
+    <div class="devrow">
+      <select id="device"></select>
+      <button id="btnDiscover" class="primary" data-i18n="btn_discover">Discover TVs</button>
+      <button id="btnWake" class="warn" data-i18n="btn_wake">Wake-on-LAN</button>
+    </div>
+    <div class="devmeta" id="devmeta"></div>
+    <small data-i18n="hint_wake">Wake-on-LAN sends repeated magic packets for 30 s. A single packet usually does not wake these TVs.</small>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_power">Power / Home / Volume</h2>
+    <div class="grid g3">
+      <button class="danger" data-code="1012" data-i18n="btn_power">Power</button>
+      <button class="warn" data-code="1046" data-i18n="btn_home">Home</button>
+      <button data-code="1056" data-i18n="btn_source">Source</button>
+      <button class="primary" data-code="1016" data-i18n="btn_volup">Vol +</button>
+      <button class="primary" data-code="1017" data-i18n="btn_voldown">Vol −</button>
+      <button data-code="1013" data-i18n="btn_mute">Mute</button>
+      <button data-code="1010" data-i18n="btn_back">Back</button>
+      <button data-code="1037" data-i18n="btn_exit">Exit</button>
+      <button data-code="1067" data-i18n="btn_settings">Settings</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_nav">Navigation</h2>
+    <div class="dpad">
+      <button class="up" data-code="1020" aria-label="Up">▲</button>
+      <button class="left" data-code="1021" aria-label="Left">◀</button>
+      <button class="ok primary" data-code="1053">OK</button>
+      <button class="right" data-code="1022" aria-label="Right">▶</button>
+      <button class="down" data-code="1019" aria-label="Down">▼</button>
+    </div>
+    <div class="grid g3" style="margin-top:8px">
+      <button data-code="1048" data-i18n="btn_menu">Menu</button>
+      <button data-code="1043" data-i18n="btn_qmenu">Quick menu</button>
+      <button data-code="1018" data-i18n="btn_info">Info</button>
+      <button data-code="1047" data-i18n="btn_epg">EPG</button>
+      <button data-code="1031" data-i18n="btn_subs">Subtitles</button>
+      <button data-code="1011" data-i18n="btn_aspect">Aspect</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_channels">Channels &amp; digits</h2>
+    <div class="grid g3">
+      <button data-code="1032" data-i18n="btn_chup">CH +</button>
+      <button data-code="1033" data-i18n="btn_chdown">CH −</button>
+      <button data-code="1034" data-i18n="btn_chprev">Previous CH</button>
+    </div>
+    <div class="grid g5" style="margin-top:8px" id="digits"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_media">Media &amp; colours</h2>
+    <div class="grid g4">
+      <button data-code="1025" data-i18n="btn_play">Play</button>
+      <button data-code="1049" data-i18n="btn_pause">Pause</button>
+      <button data-code="1024" data-i18n="btn_stop">Stop</button>
+      <button data-code="1051" data-i18n="btn_rec">Record</button>
+      <button data-code="1027" data-i18n="btn_rew">Rewind</button>
+      <button data-code="1028" data-i18n="btn_fwd">Forward</button>
+      <button data-code="1055" data-i18n="btn_red">Red</button>
+      <button data-code="1054" data-i18n="btn_green">Green</button>
+      <button data-code="1050" data-i18n="btn_yellow">Yellow</button>
+      <button data-code="1052" data-i18n="btn_blue">Blue</button>
+      <button data-code="1064" data-i18n="btn_netflix">Netflix</button>
+      <button data-code="1065" data-i18n="btn_browser">Browser</button>
+    </div>
+  </section>
+
+  <section class="extras-card">
+    <details>
+      <summary data-i18n="sec_extra">Extra buttons</summary>
+      <div class="grid g3" style="margin-top:10px">
+        <button data-code="1062" data-i18n="btn_youtube">YouTube</button>
+        <button data-code="1072" data-i18n="btn_vremote">Virtual remote</button>
+        <button data-code="1063" data-i18n="btn_chtype">Channel type</button>
+        <button data-code="1045" data-i18n="btn_chlist">Channel list</button>
+        <button data-code="1057" data-i18n="btn_media">Media browser</button>
+        <button data-code="1059" data-i18n="btn_recs">Recordings</button>
+      </div>
+      <small data-i18n="hint_extra">These codes depend on the brand and firmware.</small>
+    </details>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_kbd">Type with your keyboard</h2>
+    <div class="row">
+      <input type="text" id="navbox" autocomplete="off" data-i18n-ph="ph_navbox" placeholder="Click here, then use arrows / Enter">
+    </div>
+    <small data-i18n="hint_navbox">The TV ignores text injection, so you drive its own on-screen keyboard: ← ↑ → ↓ to move, Enter = OK, Backspace = Back, Esc = Exit.</small>
+  </section>
+
+  <section>
+    <h2 data-i18n="sec_log">Live state</h2>
+    <pre id="log"></pre>
+    <div class="row" style="margin-top:8px">
+      <button data-cmd="tvstate" data-i18n="btn_refresh">Refresh state</button>
+      <button data-cmd="getapplicationlist" data-i18n="btn_apps">App list</button>
+      <button data-cmd="activechannellist" data-i18n="btn_chlist_cmd">Channel list</button>
+    </div>
+  </section>
+
+  <section class="wide">
+    <details>
+      <summary data-i18n="sec_text">Advanced: send text (may be ignored)</summary>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="textbox" autocomplete="off" data-i18n-ph="ph_textbox" placeholder="Text to send">
+        <button id="btnText" data-i18n="btn_send">Send</button>
+      </div>
+      <small data-i18n="hint_text">Uses the SmartCenter keyboard channel. Some firmware answers 201 and types nothing — that is a TV limitation, not a bug here.</small>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer_note">Local network only. This protocol is unauthenticated — anyone on your Wi-Fi can drive the TV. Do not expose it to the internet.</span>
+</footer>
+
+<script>
+const I18N = {
+  en: {
+    app_title: "Vestel TV Web Remote",
+    status_ready: "Ready", status_sent: "Command sent", status_failed: "Command failed",
+    sec_device: "Device", btn_discover: "Discover TVs", btn_wake: "Wake-on-LAN",
+    hint_wake: "Wake-on-LAN sends repeated magic packets for 30 s. A single packet usually does not wake these TVs.",
+    sec_power: "Power / Home / Volume", btn_power: "Power", btn_home: "Home", btn_source: "Source",
+    btn_volup: "Vol +", btn_voldown: "Vol −", btn_mute: "Mute", btn_back: "Back", btn_exit: "Exit", btn_settings: "Settings",
+    sec_nav: "Navigation", btn_menu: "Menu", btn_qmenu: "Quick menu", btn_info: "Info",
+    btn_epg: "EPG", btn_subs: "Subtitles", btn_aspect: "Aspect",
+    sec_channels: "Channels & digits", btn_chup: "CH +", btn_chdown: "CH −", btn_chprev: "Previous CH",
+    sec_media: "Media & colours", btn_play: "Play", btn_pause: "Pause", btn_stop: "Stop", btn_rec: "Record",
+    btn_rew: "Rewind", btn_fwd: "Forward", btn_red: "Red", btn_green: "Green", btn_yellow: "Yellow",
+    btn_blue: "Blue", btn_netflix: "Netflix", btn_browser: "Browser",
+    sec_extra: "Extra buttons", btn_youtube: "YouTube", btn_vremote: "Virtual remote",
+    btn_chtype: "Channel type", btn_chlist: "Channel list", btn_media: "Media browser", btn_recs: "Recordings",
+    hint_extra: "These codes depend on the brand and firmware: on another Vestel TV the same button may do something else. Probe one at a time.",
+    sec_kbd: "Type with your keyboard", ph_navbox: "Click here, then use arrows / Enter",
+    hint_navbox: "The TV ignores text injection, so you drive its own on-screen keyboard: ← ↑ → ↓ to move, Enter = OK, Backspace = Back, Esc = Exit.",
+    sec_log: "Live state", btn_refresh: "Refresh state", btn_apps: "App list", btn_chlist_cmd: "Channel list",
+    sec_text: "Advanced: send text (may be ignored)", ph_textbox: "Text to send", btn_send: "Send",
+    hint_text: "Uses the SmartCenter keyboard channel. Some firmware answers 201 and types nothing — that is a TV limitation, not a bug here.",
+    footer_note: "Local network only. This protocol is unauthenticated — anyone on your Wi-Fi can drive the TV. Do not expose it to the internet.",
+    st_online: "online", st_offline: "offline", st_none: "no TV selected", st_ws: "WS",
+    err_tv_unreachable: "TV is not answering (off, or its smart stack is not up)",
+    err_tv_not_found: "No TV at that address",
+    err_no_device: "Select a TV first",
+    err_bad_code: "Bad key code",
+    msg_scanning: "Scanning the network…", msg_scan_none: "No Vestel TV found. Is it on the same Wi-Fi and switched on?",
+    msg_found: "Found:", msg_selected: "Selected:", msg_key: "key", msg_cmd: "command",
+    msg_waking: "Sending magic packets for 30 s…", msg_wake_already: "TV is already on",
+    msg_ws_open: "state connected", msg_ws_closed: "state closed", msg_ws_retry: "reconnecting…"
+  },
+  el: {
+    app_title: "Vestel TV Web Remote",
+    status_ready: "Έτοιμο", status_sent: "Η εντολή στάλθηκε", status_failed: "Αποτυχία εντολής",
+    sec_device: "Συσκευή", btn_discover: "Εύρεση TV", btn_wake: "Wake-on-LAN",
+    hint_wake: "Το Wake-on-LAN στέλνει επαναλαμβανόμενα magic packets για 30 δευτ. Ένα μόνο packet συνήθως δεν ξυπνά αυτές τις TV.",
+    sec_power: "Power / Home / Ένταση", btn_power: "Power", btn_home: "Home", btn_source: "Πηγή",
+    btn_volup: "Ένταση +", btn_voldown: "Ένταση −", btn_mute: "Σίγαση", btn_back: "Πίσω", btn_exit: "Έξοδος", btn_settings: "Ρυθμίσεις",
+    sec_nav: "Πλοήγηση", btn_menu: "Μενού", btn_qmenu: "Γρήγορο μενού", btn_info: "Πληροφορίες",
+    btn_epg: "EPG", btn_subs: "Υπότιτλοι", btn_aspect: "Αναλογία",
+    sec_channels: "Κανάλια & ψηφία", btn_chup: "Κανάλι +", btn_chdown: "Κανάλι −", btn_chprev: "Προηγούμενο",
+    sec_media: "Media & χρώματα", btn_play: "Play", btn_pause: "Pause", btn_stop: "Stop", btn_rec: "Εγγραφή",
+    btn_rew: "Πίσω", btn_fwd: "Μπρος", btn_red: "Κόκκινο", btn_green: "Πράσινο", btn_yellow: "Κίτρινο",
+    btn_blue: "Μπλε", btn_netflix: "Netflix", btn_browser: "Browser",
+    sec_extra: "Extra κουμπιά", btn_youtube: "YouTube", btn_vremote: "Εικονικό τηλεχ.",
+    btn_chtype: "Τύπος καναλιών", btn_chlist: "Λίστα καναλιών", btn_media: "Media browser", btn_recs: "Εγγραφές",
+    hint_extra: "Αυτοί οι κωδικοί εξαρτώνται από μάρκα και firmware: σε άλλη Vestel TV το ίδιο κουμπί μπορεί να κάνει άλλο. Δοκίμαζε ένα-ένα.",
+    sec_kbd: "Γράψε με το πληκτρολόγιο", ph_navbox: "Κλικ εδώ, μετά βελάκια / Enter",
+    hint_navbox: "Η TV αγνοεί το text injection, οπότε οδηγείς το δικό της πληκτρολόγιο: ← ↑ → ↓ κίνηση, Enter = OK, Backspace = Πίσω, Esc = Έξοδος.",
+    sec_log: "Ζωντανή κατάσταση", btn_refresh: "Ανανέωση", btn_apps: "Λίστα εφαρμογών", btn_chlist_cmd: "Λίστα καναλιών",
+    sec_text: "Για προχωρημένους: αποστολή κειμένου (μπορεί να αγνοηθεί)", ph_textbox: "Κείμενο", btn_send: "Αποστολή",
+    hint_text: "Χρησιμοποιεί το keyboard channel του SmartCenter. Κάποια firmware απαντούν 201 και δεν γράφουν τίποτα — περιορισμός της TV, όχι bug εδώ.",
+    footer_note: "Μόνο τοπικό δίκτυο. Το πρωτόκολλο δεν έχει authentication — όποιος είναι στο Wi-Fi σου μπορεί να χειριστεί την TV. Μην το εκθέσεις στο internet.",
+    st_online: "σε σύνδεση", st_offline: "εκτός", st_none: "καμία TV",
+    err_tv_unreachable: "Η TV δεν απαντά (κλειστή ή δεν έχει σηκωθεί το smart stack)",
+    err_tv_not_found: "Δεν βρέθηκε TV σε αυτή τη διεύθυνση",
+    err_no_device: "Διάλεξε πρώτα TV",
+    err_bad_code: "Λάθος κωδικός κουμπιού",
+    msg_scanning: "Σαρώνω το δίκτυο…", msg_scan_none: "Δεν βρήκα Vestel TV. Είναι στο ίδιο Wi-Fi και ανοιχτή;",
+    msg_found: "Βρέθηκαν:", msg_selected: "Επιλέχθηκε:", msg_key: "κουμπί", msg_cmd: "εντολή",
+    msg_waking: "Στέλνω magic packets για 30 δευτ…", msg_wake_already: "Η TV είναι ήδη ανοιχτή",
+    msg_ws_open: "state συνδεδεμένο", msg_ws_closed: "state έκλεισε", msg_ws_retry: "επανασύνδεση…"
+  }
+};
+
+const urlLang = new URLSearchParams(location.search).get("lang");
+let lang = urlLang || localStorage.getItem("vtwr_lang") || (navigator.language || "en").slice(0,2);
+if (!I18N[lang]) lang = "en";
+if (urlLang && I18N[urlLang]) localStorage.setItem("vtwr_lang", urlLang);
+let keysMap = {}, bridgePort = 7682, ws = null, currentIp = null;
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+
+function setActionStatus(message, tone=""){
+  const el = $("#actionStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "pill action-status" + (tone ? " " + tone : "");
+}
+function log(line){
+  const el = $("#log");
+  el.textContent += (el.textContent ? "\n" : "") + line;
+  el.scrollTop = el.scrollHeight;
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  $$("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  $$("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  $("#lang").value = lang;
+  renderDevicePill();
+}
+
+async function api(path, body){
+  const opt = body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  const res = await fetch(path, opt);
+  const data = await res.json().catch(()=>({ok:false, error:"bad_json"}));
+  if (!res.ok || data.ok === false) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+function errText(code){ return t("err_" + code) !== "err_" + code ? t("err_" + code) : code; }
+
+function renderDevicePill(){
+  const pill = $("#tvpill");
+  if (!currentIp){ pill.textContent = t("st_none"); pill.className = "pill"; return; }
+  pill.textContent = currentIp;
+  pill.className = "pill " + (window.__online ? "ok" : "warn");
+}
+
+async function loadState(){
+  try{
+    const s = await api("/api/state");
+    keysMap = s.keys || {};
+    bridgePort = s.bridge_port || 7682;
+    if (s.device){ currentIp = s.device.ip; renderDeviceMeta(s.device); }
+    window.__online = !!s.reachable;
+    renderDevicePill();
+    if ((s.devices || []).length) fillDevices(s.devices, s.device && s.device.ip);
+    if (s.device) connectWs();
+  }catch(e){ log("state: " + e.message); }
+}
+function fillDevices(list, selected){
+  const sel = $("#device");
+  sel.innerHTML = "";
+  list.forEach(d => {
+    const o = document.createElement("option");
+    o.value = d.ip;
+    o.textContent = `${d.brand || "?"} ${d.model || ""} · ${d.ip}`.trim();
+    if (selected && d.ip === selected) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+function renderDeviceMeta(d){
+  $("#devmeta").textContent = d
+    ? `${d.brand || "?"} · ${d.model || "?"} · ${d.chassis || ""} · fw ${d.software || "?"} · MAC ${d.mac || "?"}`
+    : "";
+}
+
+async function discover(force){
+  log(t("msg_scanning"));
+  $("#btnDiscover").disabled = true;
+  try{
+    const r = await api("/api/scan" + (force ? "?refresh=1" : ""));
+    const list = r.devices || [];
+    if (!list.length){ log(t("msg_scan_none")); return; }
+    fillDevices(list, currentIp);
+    log(t("msg_found") + " " + list.map(d => `${d.brand || "?"} ${d.model || ""} (${d.ip})`).join(", "));
+    if (!currentIp){
+      const first = list[0];
+      await fetch("/api/select", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ip: first.ip})});
+      currentIp = first.ip;
+      renderDeviceMeta(first);
+      renderDevicePill();
+      connectWs();
+    }
+  }catch(e){ log("scan: " + errText(e.message)); }
+  finally{ $("#btnDiscover").disabled = false; }
+}
+
+function connectWs(){
+  if (ws){ try{ ws.onclose = null; ws.close(); }catch(_){} }
+  if (!currentIp) return;
+  const host = location.hostname || "127.0.0.1";
+  ws = new WebSocket(`ws://${host}:${bridgePort}/`);
+  const pill = $("#wspill");
+  pill.textContent = t("st_ws") + ": " + t("msg_ws_retry");
+  pill.className = "pill warn";
+  ws.onopen = () => {
+    pill.textContent = t("st_ws") + ": " + t("msg_ws_open"); pill.className = "pill ok";
+    if (!window.__askedState){ window.__askedState = true; sendCmd("tvstate"); }
+  };
+  ws.onmessage = ev => {
+    const txt = String(ev.data);
+    if (txt.includes("tv_state")){
+      window.__online = true; renderDevicePill();
+    }
+    log("· " + txt.slice(0, 200));
+  };
+  ws.onclose = () => {
+    pill.textContent = t("st_ws") + ": " + t("msg_ws_closed"); pill.className = "pill warn";
+    if (currentIp) setTimeout(connectWs, 5000);
+  };
+}
+
+async function sendKey(code){
+  const t0 = performance.now();
+  try{
+    await api("/api/key", {code: Number(code)});
+    const elapsed = Math.round(performance.now()-t0);
+    log(`[${t("msg_key")} ${code}] ✓ ${elapsed} ms`);
+    setActionStatus(`${t("status_sent")} · ${elapsed} ms`, "ok");
+  }catch(e){
+    log(`[${t("msg_key")} ${code}] ✗ ${Math.round(performance.now()-t0)} ms — ${errText(e.message)}`);
+    setActionStatus(errText(e.message), "warn");
+  }
+}
+async function sendCmd(cmd){
+  try{ await api("/api/command", {cmd}); log(`[${t("msg_cmd")} ${cmd}] ✓`); setActionStatus(t("status_sent"), "ok"); }
+  catch(e){ log(`[${t("msg_cmd")} ${cmd}] ✗ ${errText(e.message)}`); setActionStatus(errText(e.message), "warn"); }
+}
+
+// digits
+const digits = $("#digits");
+for (let d = 0; d <= 9; d++){
+  const b = document.createElement("button");
+  b.textContent = d; b.dataset.code = String(1000 + d);
+  digits.appendChild(b);
+}
+
+// wiring
+$$("button[data-code]").forEach(b => b.addEventListener("click", () => sendKey(b.dataset.code)));
+$$("button[data-cmd]").forEach(b => b.addEventListener("click", () => sendCmd(b.dataset.cmd)));
+
+$("#btnDiscover").addEventListener("click", () => discover(true));
+$("#btnWake").addEventListener("click", async () => {
+  try{
+    const r = await api("/api/wol", {});
+    log(r.note === "already_on" ? t("msg_wake_already") : t("msg_waking"));
+  }catch(e){ log("wol: " + errText(e.message)); }
+});
+$("#device").addEventListener("change", async ev => {
+  try{
+    const r = await api("/api/select", {ip: ev.target.value});
+    currentIp = r.device.ip; renderDeviceMeta(r.device); renderDevicePill(); connectWs();
+    log(t("msg_selected") + " " + currentIp);
+  }catch(e){ log("select: " + errText(e.message)); }
+});
+$("#lang").addEventListener("change", ev => {
+  lang = ev.target.value; localStorage.setItem("vtwr_lang", lang);
+  applyLang(); connectWs(); loadState();
+});
+$("#btnText").addEventListener("click", async () => {
+  const v = $("#textbox").value;
+  if (!v) return;
+  try{ await api("/api/text", {text: v}); log("text ✓ (201 — may be ignored by the TV)"); }
+  catch(e){ log("text ✗ " + errText(e.message)); }
+});
+$("#textbox").addEventListener("keydown", e => { if (e.key === "Enter") $("#btnText").click(); });
+
+const NAV = {ArrowUp:1020, ArrowDown:1019, ArrowLeft:1021, ArrowRight:1022,
+             Enter:1053, Backspace:1010, Escape:1037};
+$("#navbox").addEventListener("keydown", e => {
+  const code = NAV[e.key];
+  if (code !== undefined){ e.preventDefault(); sendKey(code); }
+});
+
+// boot
+$("#lang").value = lang;
+applyLang();
+loadState().then(() => { if (!currentIp) discover(false); });
+setInterval(() => { api("/api/state").then(s => {
+  window.__online = !!s.reachable; renderDevicePill();
+}).catch(()=>{}); }, 15000);
+</script>
+</body>
+</html>

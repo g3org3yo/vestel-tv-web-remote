@@ -1,0 +1,6 @@
+# Keep the bytes exactly as tested on Windows: git must not rewrite line endings.
+* -text
+*.png binary
+*.jpg binary
+*.ico binary
+*.exe binary
