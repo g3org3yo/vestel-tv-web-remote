@@ -1,5 +1,7 @@
 # Vestel TV Web Remote
 
+[![release](https://img.shields.io/github/v/release/g3org3yo/vestel-tv-web-remote?label=download)](https://github.com/g3org3yo/vestel-tv-web-remote/releases/latest)
+
 A tiny **local web remote** for smart TVs built on **Vestel** hardware — sold as Hitachi,
 Toshiba, JVC, Telefunken, Finlux, Medion, Sharp, Bush, Alba, Regal, Blaupunkt, Procaster,
 some entry-level Panasonic/Philips sets, and more.
